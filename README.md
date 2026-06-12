@@ -1,12 +1,18 @@
-### Build on macOS >=10.14.6 with g++
+### Install build dependencies
 
-#### Install build dependencies
+#### macOS >=10.14.6 with g++
 
 This assumes that your systen already has Homebrew (https://brew.sh/).
 
 `$ brew install sdl2 sdl2_image sdl2_ttf jsoncpp`
 
+#### Fedora
+
+`$ dnf install jsoncpp-devel`
+
 #### Build
+
+`$ mkdir ./bin`
 
 ##### command line
 
