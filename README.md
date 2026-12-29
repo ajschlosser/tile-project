@@ -1,40 +1,62 @@
-### Install build dependencies
+# tile-project
 
-#### macOS >=10.14.6 with g++
+A small SDL2 tile-world sandbox: procedurally generated biomes, terrains,
+objects and wandering mobs, with a camera you can walk around, zoom, and dive
+between depth levels.
 
-This assumes that your systen already has Homebrew (https://brew.sh/).
+## Build
 
-`$ brew install sdl2 sdl2_image sdl2_ttf jsoncpp`
+Dependencies (Debian/Ubuntu):
 
-#### Fedora
-
-`$ dnf install jsoncpp-devel`
-
-#### Build
-
-`$ mkdir ./bin`
-
-##### command line
-
-```
-$ g++ src/**/*.cc \
-    -I./include \
-    -o bin/game \
-    -lSDL2 \
-    -lSDL2_image \
-    -lSDL2_ttf \
-    -ljsoncpp \
-    -stdlib=libc++ \
-    -std=gnu++2a \
-    -m64 -O3 -Wall
+```sh
+sudo apt install libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev libjsoncpp-dev
 ```
 
-##### make
+Then:
+
+```sh
+make          # build (bin/game)
+make run      # build and play
+make smoke    # headless self-check (no display needed)
+make clean
+```
+
+The build uses pkg-config for SDL2/SDL2_image/SDL2_ttf/jsoncpp flags, tracks
+header dependencies, and builds cleanly with `make -j`.
+
+## Run
+
+Run from the repository root — the game loads `tilemap.config.json` and the
+`assets/` directory by relative path:
+
+```sh
+./bin/game
+```
+
+### Controls
+
+| Key | Action |
+|---|---|
+| Arrow keys | Move (hold to repeat) |
+| `Ctrl` + `Esc` | Quit |
+| `Esc` | Close UI windows |
+| `Q` / `W` | Sink / rise one depth level |
+| `O` / `P` | Zoom in / out |
+| `Space` | Log debug info about the current tile |
+
+## Layout
 
 ```
-$ make
+src/main.cc      entry point
+src/game.*       main loop, input dispatch, chunk scheduling
+src/config.*     tilemap.config.json parsing + validation
+src/world.*      world storage, chunk generation, mob simulation
+src/render.*     SDL resources (RAII) + all drawing
+src/input.*      keyboard state + movement repeat
+src/types.h      shared data types
+src/util.h       Rect / Rng / clock helpers
+AUDIT.md         what changed in the December 2026 restructure, and why
 ```
 
-#### Run
-
-`$ bin/game`
+See [AUDIT.md](AUDIT.md) for the history of the project's layout churn and
+the full list of bugs fixed during the restructure.
